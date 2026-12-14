@@ -49,11 +49,11 @@ trait DataOperationTrait
     private function denyOperationAccessUnlessGranted(int $operation): void
     {
         if (!$this->isAuthenticated() && $this->requiresAuthentication($operation)) {
-            throw ApiError::withDetails(Response::HTTP_UNAUTHORIZED, 'unauthorized');
+            throw new ApiError(Response::HTTP_UNAUTHORIZED);
         }
 
         if (!$this->isCurrentUserGrantedOperationAccess($operation)) {
-            throw ApiError::withDetails(Response::HTTP_FORBIDDEN, 'forbidden');
+            throw new ApiError(Response::HTTP_FORBIDDEN);
         }
     }
 
@@ -64,7 +64,7 @@ trait DataOperationTrait
     private function forbidCurrentUserToAccessItemUnlessAuthorized(int $operation, $item, array $filters): void
     {
         if (!$this->isCurrentUserAuthorizedToAccessItem($operation, $item, $filters)) {
-            throw ApiError::withDetails(Response::HTTP_FORBIDDEN, 'forbidden');
+            throw new ApiError(Response::HTTP_FORBIDDEN);
         }
     }
 }

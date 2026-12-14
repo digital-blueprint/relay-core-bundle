@@ -16,6 +16,16 @@ abstract class AbstractAuthorizationService
     private AuthorizationUser $currentAuthorizationUser;
     private ?UserAttributeService $userAttributeService = null;
 
+    public static function createApiErrorForbidden(): ApiError
+    {
+        return new ApiError(Response::HTTP_FORBIDDEN);
+    }
+
+    public static function createApiErrorNotFound(): ApiError
+    {
+        return new ApiError(Response::HTTP_NOT_FOUND);
+    }
+
     public function __construct()
     {
         $this->authorizationExpressionChecker = new AuthorizationExpressionChecker();

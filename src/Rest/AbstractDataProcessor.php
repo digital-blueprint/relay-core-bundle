@@ -102,7 +102,7 @@ abstract class AbstractDataProcessor extends AbstractAuthorizationService implem
     protected function forbidCurrentUserToAddItemUnlessAuthorized($data, array $filters): void
     {
         if (!$this->isCurrentUserAuthorizedToAddItem($data, $filters)) {
-            throw ApiError::withDetails(Response::HTTP_FORBIDDEN, 'forbidden');
+            throw new ApiError(Response::HTTP_FORBIDDEN);
         }
     }
 

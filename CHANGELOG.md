@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- throw standardized 401/403 ApiErrors to not leak information on where things failed
+
 ## v0.1.254
 
 - CoreTestKernelTrait: add extensions for base bundles
