@@ -7,3 +7,10 @@ dbp_relay:
   resource: .
   type: dbp_relay
   prefix: /
+
+dbp_relay_core_health:
+  path: /_health/{id}
+  controller: Dbp\Relay\CoreBundle\HealthCheck\HealthCheckController
+  methods: [GET]
+  requirements:
+    id: '.+'

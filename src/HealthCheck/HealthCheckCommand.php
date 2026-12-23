@@ -55,6 +55,12 @@ class HealthCheckCommand extends Command implements LoggerAwareInterface
             InputOption::VALUE_REQUIRED,
             'Skip specific health checks (comma-separated list)'
         );
+        $this->addOption(
+            'include-public',
+            null,
+            InputOption::VALUE_NONE,
+            'Enable health checks that require a publicly reachable instance'
+        );
     }
 
     /**
@@ -164,10 +170,11 @@ class HealthCheckCommand extends Command implements LoggerAwareInterface
             return Command::FAILURE;
         }
 
+        $options = new CheckOptions(isPublicInstance: (bool) $input->getOption('include-public'));
         $failed = [];
         foreach ($checksToRun as $check) {
             $output->writeln('<fg=green;options=bold>['.$check->getName().']</>');
-            $results = $check->check(new CheckOptions());
+            $results = $check->check($options);
             foreach ($results as $result) {
                 $color = '';
                 $output->write('  <fg=cyan>'.$result->getDescription().': </>');
@@ -175,6 +182,8 @@ class HealthCheckCommand extends Command implements LoggerAwareInterface
                     $color = 'green';
                 } elseif ($result->getStatus() === CheckResult::STATUS_WARNING) {
                     $color = 'yellow';
+                } elseif ($result->getStatus() === CheckResult::STATUS_SKIPPED) {
+                    $color = 'gray';
                 } elseif ($result->getStatus() === CheckResult::STATUS_FAILURE) {
                     $color = 'red';
                     $failed[] = [$check, $result];

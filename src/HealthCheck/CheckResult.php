@@ -9,6 +9,7 @@ class CheckResult
     public const STATUS_SUCCESS = 'SUCCESS';
     public const STATUS_WARNING = 'WARNING';
     public const STATUS_FAILURE = 'FAILURE';
+    public const STATUS_SKIPPED = 'SKIPPED';
 
     private $description;
     private $status;

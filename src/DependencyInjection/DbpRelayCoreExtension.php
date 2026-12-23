@@ -7,6 +7,7 @@ namespace Dbp\Relay\CoreBundle\DependencyInjection;
 use Dbp\Relay\CoreBundle\Auth\ProxyAuthenticator;
 use Dbp\Relay\CoreBundle\DB\MigrateCommand;
 use Dbp\Relay\CoreBundle\Extension\ExtensionTrait;
+use Dbp\Relay\CoreBundle\HealthCheck\Checks\PublicUrlCheck;
 use Dbp\Relay\CoreBundle\Logging\LoggingProcessor;
 use Dbp\Relay\CoreBundle\Queue\TestMessage;
 use Dbp\Relay\CoreBundle\Queue\Utils as QueueUtils;
@@ -28,6 +29,9 @@ class DbpRelayCoreExtension extends ConfigurableExtension implements PrependExte
             new FileLocator(__DIR__.'/../Resources/config')
         );
         $loader->load('services.yaml');
+
+        $container->getDefinition(PublicUrlCheck::class)
+            ->setArgument('$connectTo', $mergedConfig['public_url_connect_to']);
 
         // Pass the collected paths that need to be hidden to the OpenApiDecorator
         $definition = $container->getDefinition('Dbp\Relay\CoreBundle\Swagger\OpenApiDecorator');
@@ -205,6 +209,10 @@ class DbpRelayCoreExtension extends ConfigurableExtension implements PrependExte
                 ],
                 'docs_jsonld' => [
                     'pattern' => '^/docs.(json|jsonld)$',
+                ],
+                'health_check' => [
+                    'pattern' => '^/_health/',
+                    'security' => false,
                 ],
                 'api' => [
                     'pattern' => '^/',

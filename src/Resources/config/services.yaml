@@ -59,6 +59,16 @@ services:
     autowire: true
     autoconfigure: true
 
+  Dbp\Relay\CoreBundle\HealthCheck\HealthCheckController:
+    autowire: true
+    tags: ['controller.service_arguments']
+
+  Dbp\Relay\CoreBundle\HealthCheck\HealthCheckUrl:
+    autowire: true
+    lazy: true
+    arguments:
+      $defaultUri: '%router.request_context.base_url%'
+
   Dbp\Relay\CoreBundle\HealthCheck\Checks\:
     resource: '../../HealthCheck/Checks'
     autowire: true

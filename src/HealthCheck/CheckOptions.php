@@ -6,5 +6,7 @@ namespace Dbp\Relay\CoreBundle\HealthCheck;
 
 class CheckOptions
 {
-    // For future extension
+    public function __construct(public readonly bool $isPublicInstance = false)
+    {
+    }
 }

@@ -44,6 +44,11 @@ class Configuration implements ConfigurationInterface
                     ->defaultValue('')
                     ->example('redis://redis:6379')
                 ->end()
+                ->scalarNode('public_url_connect_to')
+                    ->info('Optional host:port to connect to when probing the public URL, without changing the request URL. Requires PHP cURL.')
+                    ->defaultNull()
+                    ->example('traefik:80')
+                ->end()
             ->end();
 
         return $treeBuilder;
