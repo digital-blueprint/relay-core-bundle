@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Drop support for API Platform versions below 4.4
+- Drop support for Symfony 6.4; Symfony 7.4 is now required
 - throw standardized 401/403 ApiErrors to not leak information on where things failed
 
 ## v0.1.254
