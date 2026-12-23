@@ -10,7 +10,6 @@ use Dbp\Relay\CoreBundle\Extension\ExtensionTrait;
 use Dbp\Relay\CoreBundle\Logging\LoggingProcessor;
 use Dbp\Relay\CoreBundle\Queue\TestMessage;
 use Dbp\Relay\CoreBundle\Queue\Utils as QueueUtils;
-use Psr\Log\LogLevel;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -118,19 +117,12 @@ class DbpRelayCoreExtension extends ConfigurableExtension implements PrependExte
             ],
         ]);
 
-        if (interface_exists('ApiPlatform\Metadata\ErrorResourceInterface')) {
-            $container->prependExtensionConfig('api_platform', [
-                'use_symfony_listeners' => true, // 4 only
-                'serializer' => [
-                    'hydra_prefix' => true,      // 4 only
-                ],
-            ]);
-        } else {
-            $container->prependExtensionConfig('api_platform', [
-                'event_listeners_backward_compatibility_layer' => false, // 3 only
-                'keep_legacy_inflector' => false, // 3 only
-            ]);
-        }
+        $container->prependExtensionConfig('api_platform', [
+            'use_symfony_listeners' => true,
+            'serializer' => [
+                'hydra_prefix' => true,
+            ],
+        ]);
 
         $container->prependExtensionConfig('api_platform', [
             'formats' => [
@@ -154,38 +146,6 @@ class DbpRelayCoreExtension extends ConfigurableExtension implements PrependExte
                 ],
             ],
             'path_segment_name_generator' => 'api_platform.metadata.path_segment_name_generator.dash',
-        ]);
-
-        // Improved logging defaults:
-        // Starting with Symfony 7.0 it is recommended to enable php_errors.logs also in production.
-        // There is no good reason to split up logs in any case, so force enable it.
-        // See https://github.com/symfony/symfony/pull/51325 for the upstream change.
-        // Additionally, with 7.1 the defaults for which errors get which logging levels was cleaned
-        // up to match what leads to an error in the debug env, so backport that too by copying the mapping.
-        // See https://github.com/symfony/symfony/pull/54046 for the upstream change.
-        $loggerMapping = [
-            \E_DEPRECATED => LogLevel::INFO,
-            \E_USER_DEPRECATED => LogLevel::INFO,
-            \E_NOTICE => LogLevel::ERROR,
-            \E_USER_NOTICE => LogLevel::ERROR,
-            \E_WARNING => LogLevel::ERROR,
-            \E_USER_WARNING => LogLevel::ERROR,
-            \E_COMPILE_WARNING => LogLevel::ERROR,
-            \E_CORE_WARNING => LogLevel::ERROR,
-            \E_USER_ERROR => LogLevel::CRITICAL,
-            \E_RECOVERABLE_ERROR => LogLevel::CRITICAL,
-            \E_COMPILE_ERROR => LogLevel::CRITICAL,
-            \E_PARSE => LogLevel::CRITICAL,
-            \E_ERROR => LogLevel::CRITICAL,
-            \E_CORE_ERROR => LogLevel::CRITICAL,
-        ];
-        if (\PHP_VERSION_ID < 80400) {
-            $loggerMapping[\E_STRICT] = LogLevel::ERROR;
-        }
-        $container->loadFromExtension('framework', [
-            'php_errors' => [
-                'log' => $loggerMapping,
-            ],
         ]);
 
         $container->loadFromExtension('framework', [

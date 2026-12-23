@@ -7,6 +7,7 @@ namespace Dbp\Relay\CoreBundle\Rest\Query\Filter;
 use Dbp\Relay\CoreBundle\Authorization\AbstractAuthorizationService;
 use Dbp\Relay\CoreBundle\Exception\ApiError;
 use Dbp\Relay\CoreBundle\Rest\ErrorIds;
+use Symfony\Component\Config\Definition\Builder\ExprBuilder;
 use Symfony\Component\Config\Definition\Builder\NodeDefinition;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\HttpFoundation\Response;
@@ -50,7 +51,7 @@ class PreparedFilters
                         ->info('A boolean policy expression that determines whether the filter is force-used for the current user. If not set, it is never force-used. Available parameters: user.')
                     ->end()
                     ->arrayNode(self::FORCE_USE_FOR_USERS_NODE)
-                        ->beforeNormalization()->ifString()->then(static fn ($v) => [$v])->end()
+                        ->acceptAndWrap([ExprBuilder::TYPE_STRING])
                         ->scalarPrototype()->end()
                         ->info('A list of user identifiers for which the filter is force-used.')
                     ->end()
